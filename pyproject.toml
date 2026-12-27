@@ -1,0 +1,16 @@
+[project]
+name = "forwardtest"
+version = "0.1.0"
+description = "Timestamped paper record of a fund of weakly correlated strategies"
+requires-python = ">=3.12"
+dependencies = ["numpy==2.5.5", "pandas==3.1.2", "pyarrow==26.0.1", "requests", "matplotlib==3.11.2", "quantstats @ git+https://github.com/inakilara/quantstats@611c3bc3fab0b3fb31f024efcadd789a20f3f605"]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["forwardtest", "forwardtest.data", "forwardtest.fund", "forwardtest.accounting", "forwardtest.report"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

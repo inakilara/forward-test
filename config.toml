@@ -1,0 +1,21 @@
+[data]
+dir = "data"              # downloads and tables
+first = "2025-01-01"      # first and last decision, UTC
+last = "2026-12-01"
+
+[fund]
+module = "forwardtest.fund.example"
+symbols = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT", "ADAUSDT", "LINKUSDT", "AVAXUSDT", "LTCUSDT",
+           "BCHUSDT", "DOTUSDT", "UNIUSDT", "AAVEUSDT", "NEARUSDT", "ATOMUSDT", "ETCUSDT", "FILUSDT", "XLMUSDT", "TRXUSDT"]
+lookback_days = 30
+names_a_side = 5
+gross = 1.0               # notional held, as a share of equity
+
+[accounting]
+equity = 1.0
+costs_bp = [4, 8]         # per unit traded; the first is the one of the record
+
+[output]
+dir = "output"
+title = "Example fund"
+# live_from = "2027-02-01"  # first day of a live record; without it, everything is a backtest
