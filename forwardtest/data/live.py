@@ -89,11 +89,14 @@ def candle_weight(limit):
     return 1 if limit < 100 else 2 if limit < 500 else 5 if limit <= 1000 else 10
 
 
-def snapshot(path, start, end, client=None, only=None, workers=16):
+def snapshot(path, start, end, client=None, only=None, workers=16, metrics=None):
     """Save everything between two times (ms, end not included) to `path`. Returns the list of failed requests.
 
     Candles that open in [start, end), and funding and metrics stamped in [start, end]. One request per symbol and
     endpoint, so at most 1,500 candles and 500 five-minute rows (41 hours).
+
+    Open interest and ratios have the tightest limit. `metrics(symbols)` may return {symbol: from when (ms)} to ask for
+    fewer symbols, or for rows older than `start` that weren't asked for before. The default is all, from `start`.
     """
     client = client or Client()
     path = Path(path)
@@ -129,6 +132,9 @@ def snapshot(path, start, end, client=None, only=None, workers=16):
         symbols = universe(json.loads(info))
         if only is not None:
             symbols = [s for s in symbols if s in only]
+        since = dict.fromkeys(symbols, start) if metrics is None else metrics(symbols)
+        if any(not 0 <= end - t <= 41 * HOUR for t in since.values()):
+            raise ValueError("open interest and ratios cover at most 41 hours")
 
         def candles(job):
             folder, endpoint, s = job
@@ -137,18 +143,18 @@ def snapshot(path, start, end, client=None, only=None, workers=16):
 
         def ratio(job):
             endpoint, s = job
-            save(f"metrics/{endpoint}/{s}.json", f"/futures/data/{endpoint}", symbol=s, period="5m", startTime=start,
+            save(f"metrics/{endpoint}/{s}.json", f"/futures/data/{endpoint}", symbol=s, period="5m", startTime=since[s],
                  endTime=end, limit=500)
 
         with ThreadPoolExecutor(workers) as pool:
             jobs = [("klines", "klines", s) for s in symbols] + [("premium", "premiumIndexKlines", s) for s in symbols]
             first = pool.map(candles, jobs)
-            second = pool.map(ratio, [(e, s) for s in symbols for e in RATIOS])
+            second = pool.map(ratio, [(e, s) for s in since for e in RATIOS])
             _funding(save, start, end)
             list(first), list(second)
         z.writestr("manifest.json", json.dumps(
-            {"start": start, "end": end, "symbols": symbols, "responses": sorted(manifest, key=lambda m: m["name"]),
-             "failed": failed}, indent=1))
+            {"start": start, "end": end, "symbols": symbols, "metrics": since,
+             "responses": sorted(manifest, key=lambda m: m["name"]), "failed": failed}, indent=1))
     part.replace(path)
     return failed
 

@@ -128,6 +128,22 @@ def test_snapshot_keeps_raw_responses_and_records_failures(tmp_path):
         live.snapshot(path, T0, T0 + live.HOUR, FakeClient())
 
 
+def test_open_interest_can_be_asked_for_fewer_symbols_and_from_earlier(tmp_path):
+    class Client(FakeClient):
+        def get(self, path, cost=1, **p):
+            if path.startswith("/futures/data"):
+                asked.add((p["symbol"], p["startTime"]))
+            return super().get(path, cost, **p)
+
+    asked, early = set(), T0 - 30 * live.HOUR
+    failed = live.snapshot(tmp_path / "s.zip", T0, T0 + live.HOUR, Client(), metrics=lambda s: {s[0]: early})
+    s = live.Snapshot(tmp_path / "s.zip")
+    assert failed == [] and asked == {("A", early)} and s.manifest["metrics"] == {"A": early}
+    assert s.metrics("B") is None and s.candles("klines", "B") is not None       # candles still come for every symbol
+    with pytest.raises(ValueError):
+        live.snapshot(tmp_path / "t.zip", T0, T0 + live.HOUR, Client(), metrics=lambda s: {"A": T0 - 41 * live.HOUR})
+
+
 def test_archive_rejects_a_damaged_file(tmp_path):
     class Session:
         def get(self, url, params, timeout):
