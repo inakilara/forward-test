@@ -161,7 +161,10 @@ def snapshot(path, start, end, client=None, only=None, workers=16, metrics=None)
 
 def _funding(save, start, end, **only):
     """All symbols at once, 1,000 rows a page. The next page starts at the last time seen, because a page can end in
-    the middle of a settlement; the repeated rows are dropped when the table is built."""
+    the middle of a settlement; the repeated rows are dropped when the table is built.
+
+    A settlement is stamped up to a few milliseconds after its hour, so it asks for one second more than `end`."""
+    end += 1000
     page = 0
     while True:
         body = save(f"funding/{page:05d}.json", "/fapi/v1/fundingRate", startTime=start, endTime=end, limit=1000, **only)

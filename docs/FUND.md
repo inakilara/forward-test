@@ -8,7 +8,7 @@ A fund of five systematic strategies on USDT perpetual futures of Binance. Each 
 - **Momentum and order flow:** compares coins by their recent trend and by who is trading more aggressively, buyers or sellers.
 - **Funding:** holds coins where the position is paid for, or cheap to keep, and the price agrees.
 - **Market state:** short trades in bitcoin and large coins, depending on how flow, premium and open interest combine.
-- **Machine learning:** a XGBOOST model that ranks all the liquid coins from their prices, volume, positioning and funding, retrained every quarter.
+- **Machine learning:** an XGBoost model that ranks all the liquid coins from their prices, volume, positioning and funding, retrained every quarter.
 
 **How it is run**
 

@@ -30,10 +30,10 @@ Everything except how our fund decides. We run this same code, with another modu
 
 ## Auditing our fund
 
-The net composition of the fund at each hour is published: the backtest in one file, and the live record in weekly files, one week later. To check our results, put the files in a folder and give it to the pipeline. It downloads the prices and funding from Binance and does the accounting again.
+The net composition of the fund at each hour is published: the backtest in one file, and the live record in weekly files, one week later. To check our results, give the folder of the record's repo to the pipeline. It downloads the prices and funding from Binance and does the accounting again. For the whole period, backtest included, that takes about 2 hours and 1.3 GB.
 
 ```bash
-python run.py --compositions compositions/ --live-from 2027-02-01 --output audit   # the date is an example
+python run.py --compositions ../record/compositions --live-from 2027-01-04 --output audit
 ```
 
 | Column | Content |
@@ -43,6 +43,14 @@ python run.py --compositions compositions/ --live-from 2027-02-01 --output audit
 | `weight` | signed share of the fund's equity: -0.05 is a 5% short |
 
 An hour without rows is a missed decision, and the positions are kept. An hour with nothing to hold has the single row `CASH`, 0.
+
+**Was it really decided then?** A fingerprint of every decision is public from the hour it is made, and each one includes the one before. When the composition comes out, this checks that it is the same one, and that no hour was changed, removed or added:
+
+```bash
+python scripts/verify.py ../record
+```
+
+What is hashed, and what this proves and doesn't: [docs/FINGERPRINTS.md](docs/FINGERPRINTS.md).
 
 ## Backtest and live
 
@@ -64,7 +72,7 @@ The reports separate the two, and no number mixes them. The live record starts o
 | Path | Content |
 |---|---|
 | `docs/binance_endpoints.md` | limits of each endpoint, and whether the live data equals the archive |
-| `scripts/` | save a live snapshot, and compare live data with the archive |
+| `scripts/` | check the live record, save a live snapshot, and compare live data with the archive |
 | `tests/` | hand-made examples with exact results: `pip install pytest && pytest` |
 
 The statistics come from [a fork of quantstats](https://github.com/inakilara/quantstats/tree/fixes-365) that counts 365 days a year and corrects several calculations.

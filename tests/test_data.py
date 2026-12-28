@@ -128,6 +128,16 @@ def test_snapshot_keeps_raw_responses_and_records_failures(tmp_path):
         live.snapshot(path, T0, T0 + live.HOUR, FakeClient())
 
 
+def test_a_settlement_at_the_end_is_not_lost_by_a_few_milliseconds(tmp_path):
+    client = FakeClient()
+    client.funding = [{"symbol": s, "fundingTime": T0 + live.HOUR + late, "fundingRate": "0.1"}
+                      for s, late in (("A", 0), ("B", 1), ("C", 15), ("D", live.HOUR))]
+    live.snapshot(tmp_path / "s.zip", T0, T0 + live.HOUR, client)
+    got = live.Snapshot(tmp_path / "s.zip").funding()
+    end = tables.pd.Timestamp(T0 + live.HOUR, unit="ms", tz="UTC")
+    assert set(got) == {"A", "B", "C"} and all(list(t.index) == [end] for t in got.values())
+
+
 def test_open_interest_can_be_asked_for_fewer_symbols_and_from_earlier(tmp_path):
     class Client(FakeClient):
         def get(self, path, cost=1, **p):
