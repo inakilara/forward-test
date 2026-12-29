@@ -51,7 +51,7 @@ class Client:
 
     def __init__(self, tries=4):
         self.weight = Budget(2000, 60)              # /fapi/v1: 2,400 a minute
-        self.stats = Budget(900, 300)               # /futures/data: 1,000 requests in 5 minutes
+        self.stats = Budget(950, 300)               # /futures/data: 1,000 requests in 5 minutes
         self.funding = Budget(80, 300)              # fundingRate with limit > 200: 100 in 5 minutes
         self.tries, self.local = tries, threading.local()
 

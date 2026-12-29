@@ -20,7 +20,7 @@ Things to know:
 - `startTime=0` on the funding endpoint is ignored: it returns the latest rows.
 - Funding is stamped a few milliseconds after the hour, by a different amount in each source. Times are rounded to the second.
 - `openInterestHist` also returns `CMCCirculatingSupply`. On 24 December it was there for 514 of 515 coins (not for 1000RATSUSDT).
-- We assume that the `/futures/data` endpoints share one limit, and stay at 900 calls in 5 minutes. A full snapshot of 515 coins then takes about 5.5 minutes. Candles, premium and funding come first, since they have their own limits.
+- We assume that the `/futures/data` endpoints share one limit, and stay at 950 calls in 5 minutes. A full snapshot of 515 coins then takes about 5.5 minutes. Candles, premium and funding come first, since they have their own limits.
 
 ## Archive (`https://data.binance.vision`)
 
